@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planificateur de congés</title>
+  <meta name="description" content="Planifiez vos jours de congé et suivez votre solde mois par mois.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <header class="band">
+    <div class="band__inner">
+      <h1 class="band__title">Mes congés</h1>
+      <p class="band__label" id="today-label">Solde aujourd'hui</p>
+      <p class="band__balance"><output id="today-balance" aria-labelledby="today-label">…</output></p>
+      <p class="band__date" id="today-date"></p>
+    </div>
+  </header>
+
+  <main class="page">
+    <nav class="month-nav" aria-label="Changer de mois">
+      <button type="button" class="nav-btn" id="prev-month" aria-label="Mois précédent">‹</button>
+      <h2 class="month-nav__title" id="month-title" aria-live="polite"></h2>
+      <button type="button" class="nav-btn" id="next-month" aria-label="Mois suivant">›</button>
+      <button type="button" class="text-btn" id="go-today">Aujourd'hui</button>
+    </nav>
+
+    <div class="month">
+      <section class="calendar" aria-labelledby="month-title">
+        <table class="grid" id="grid">
+          <thead>
+            <tr>
+              <th scope="col"><abbr title="lundi">lun.</abbr></th>
+              <th scope="col"><abbr title="mardi">mar.</abbr></th>
+              <th scope="col"><abbr title="mercredi">mer.</abbr></th>
+              <th scope="col"><abbr title="jeudi">jeu.</abbr></th>
+              <th scope="col"><abbr title="vendredi">ven.</abbr></th>
+              <th scope="col"><abbr title="samedi">sam.</abbr></th>
+              <th scope="col"><abbr title="dimanche">dim.</abbr></th>
+            </tr>
+          </thead>
+          <tbody id="grid-body"></tbody>
+        </table>
+        <div class="action-bar" id="action-bar" role="region" aria-label="Actions sur la sélection" hidden>
+          <p class="action-bar__count" id="selection-count"></p>
+          <div class="action-bar__buttons">
+            <button type="button" class="act act--primary" data-kind="full">Journée</button>
+            <button type="button" class="act" data-kind="am">Matin</button>
+            <button type="button" class="act" data-kind="pm">Après-midi</button>
+            <button type="button" class="act" data-kind="remove">Retirer</button>
+            <button type="button" class="act act--quiet" data-kind="cancel">Annuler</button>
+          </div>
+        </div>
+        <p class="hint" id="hover-balance" aria-live="polite">Survolez un jour pour voir le solde prévu ce soir-là.</p>
+      </section>
+
+      <aside class="summary" aria-labelledby="summary-title">
+        <h2 class="summary__title" id="summary-title">Ce mois-ci</h2>
+        <dl class="summary__list">
+          <div><dt>Acquis</dt><dd id="sum-accrued"></dd></div>
+          <div><dt>Pris</dt><dd id="sum-taken"></dd></div>
+          <div class="summary__end"><dt>Solde fin de mois</dt><dd id="sum-end"></dd></div>
+        </dl>
+        <ul class="legend">
+          <li><span class="swatch swatch--full" aria-hidden="true"></span>Journée</li>
+          <li><span class="swatch swatch--am" aria-hidden="true"></span>Matin</li>
+          <li><span class="swatch swatch--pm" aria-hidden="true"></span>Après-midi</li>
+          <li><span class="swatch swatch--holiday" aria-hidden="true"></span>Jour férié</li>
+        </ul>
+        <p class="summary__help">Cliquez sur un jour, ou glissez sur plusieurs jours (Maj + clic pour étendre), puis choisissez le type de congé.</p>
+      </aside>
+    </div>
+
+    <section class="backup" aria-labelledby="backup-title">
+      <h2 class="backup__title" id="backup-title">Sauvegarde</h2>
+      <p>Vos congés sont enregistrés dans ce navigateur uniquement. Exportez-les de temps en temps pour les garder en lieu sûr.</p>
+      <div class="backup__actions">
+        <button type="button" class="text-btn" id="export-btn">Exporter en JSON</button>
+        <label class="text-btn file-btn">
+          Importer un JSON
+          <input type="file" id="import-input" accept="application/json,.json">
+        </label>
+      </div>
+      <p class="error" id="import-error" role="alert" hidden></p>
+    </section>
+  </main>
+</body>
+</html>
