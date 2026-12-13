@@ -1,7 +1,7 @@
 // DOM glue: renders monthView(), handles selection, navigation and persistence.
-import { DEFAULT_CONFIG, balanceAt, monthView, setLeave } from './conges.js';
-import { load, save, toJson, fromJson } from './store.js';
-import { catUrl, loadCatIds, pickCat } from './cats.js';
+import { DEFAULT_CONFIG, balanceAt, monthView, setLeave } from './conges.js?v=3';
+import { load, save, toJson, fromJson } from './store.js?v=3';
+import { catUrl, loadCatIds, pickCat } from './cats.js?v=3';
 
 const START = DEFAULT_CONFIG.startDate;
 const START_YEAR = Number(START.slice(0, 4));
