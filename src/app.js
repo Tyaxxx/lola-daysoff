@@ -1,6 +1,7 @@
 // DOM glue: renders monthView(), handles selection, navigation and persistence.
 import { DEFAULT_CONFIG, balanceAt, monthView, setLeave } from './conges.js';
 import { load, save, toJson, fromJson } from './store.js';
+import { catUrl, loadCatIds, pickCat } from './cats.js';
 
 const START = DEFAULT_CONFIG.startDate;
 const START_YEAR = Number(START.slice(0, 4));
@@ -15,8 +16,6 @@ const LEAVE_LABELS = { full: 'congé journée', am: 'congé le matin', pm: "cong
 
 const $ = (id) => document.getElementById(id);
 const el = {
-  todayBalance: $('today-balance'),
-  todayDate: $('today-date'),
   monthTitle: $('month-title'),
   prev: $('prev-month'),
   next: $('next-month'),
@@ -98,7 +97,54 @@ const state = {
 };
 
 let dragging = false;
+let popIsos = new Set(); // days just booked: their photo pops once
 let cursorIso = null; // the one day in the grid reachable with Tab (roving tabindex)
+
+// ---------- Cats ----------
+
+let catIds = []; // cute-cat ids from cataas; empty until loaded (or if offline)
+const dayCatCache = new Map(); // "iso|url" -> frame, reused so re-renders never refetch
+
+// Fixed-size photo frame: emoji underneath, photo on top; a failed photo hides itself.
+function catFrame({ url, width, height, fallback, lazy = true, className = '' }) {
+  const frame = document.createElement('span');
+  frame.className = `cat ${className}`.trim();
+  frame.setAttribute('aria-hidden', 'true');
+  const emoji = document.createElement('span');
+  emoji.className = 'cat__fallback';
+  emoji.textContent = fallback;
+  const img = document.createElement('img');
+  img.className = 'cat__img';
+  img.alt = '';
+  img.width = width;
+  img.height = height;
+  img.decoding = 'async';
+  img.referrerPolicy = 'no-referrer';
+  if (lazy) img.loading = 'lazy';
+  img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
+  img.addEventListener('error', () => { img.hidden = true; }, { once: true });
+  img.src = url;
+  frame.append(emoji, img);
+  return frame;
+}
+
+function dayPhoto(iso) {
+  if (!catIds.length) {
+    const icon = document.createElement('span');
+    icon.className = 'day__icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = '🏖️';
+    return icon;
+  }
+  const url = catUrl(pickCat(catIds, iso), 64);
+  const key = `${iso}|${url}`;
+  let frame = dayCatCache.get(key);
+  if (!frame) {
+    frame = catFrame({ url, width: 28, height: 28, fallback: '🏖️', className: 'cat--day' });
+    dayCatCache.set(key, frame);
+  }
+  return frame;
+}
 
 // ---------- Rendering ----------
 
@@ -115,18 +161,6 @@ function dayLabel(day) {
   if (day.leave) parts.push(LEAVE_LABELS[day.leave]);
   if (day.beforeStart) parts.push('avant le début du suivi');
   return parts.join(', ');
-}
-
-function renderHeader() {
-  const bal = balanceAt(today < START ? START : today, state.leaves);
-  el.todayBalance.innerHTML = '';
-  el.todayBalance.append(numberFmt.format(bal));
-  const unit = document.createElement('span');
-  unit.className = 'unit';
-  unit.textContent = 'j';
-  el.todayBalance.append(unit);
-  el.todayBalance.parentElement.classList.toggle('is-negative', bal < 0);
-  el.todayDate.textContent = `au soir du ${longDateFmt.format(isoToDate(today))}`;
 }
 
 function renderGrid() {
@@ -175,6 +209,16 @@ function renderGrid() {
           note.textContent = day.holiday;
           btn.append(note);
         }
+        if (day.holiday) {
+          const icon = document.createElement('span');
+          icon.className = 'day__icon';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.textContent = '🎄';
+          btn.append(icon);
+        } else if (day.leave) {
+          btn.append(dayPhoto(day.iso));
+          if (popIsos.has(day.iso)) btn.classList.add('day--pop');
+        }
         td.append(btn);
       }
       tr.append(td);
@@ -205,7 +249,6 @@ function renderSelection() {
 
 function render({ keepFocus = true } = {}) {
   const focusedIso = keepFocus ? document.activeElement?.dataset?.iso : null;
-  renderHeader();
   renderGrid();
   renderSelection();
   if (focusedIso) el.gridBody.querySelector(`[data-iso="${focusedIso}"]`)?.focus();
@@ -250,10 +293,13 @@ function clearSelection() {
 function applyKind(kind) {
   const range = selectionRange();
   if (!range) return;
+  const before = state.leaves;
   state.leaves = setLeave(state.leaves, range[0], range[1], kind === 'remove' ? null : kind);
+  popIsos = new Set(Object.keys(state.leaves).filter((iso) => state.leaves[iso] !== before[iso]));
   const focusIso = state.selection.focus;
   state.selection = null;
   render({ keepFocus: false });
+  popIsos = new Set();
   el.gridBody.querySelector(`[data-iso="${focusIso}"]`)?.focus();
   persist();
 }
@@ -439,5 +485,27 @@ document.addEventListener('visibilitychange', () => {
   render();
 });
 
+// Static photos in the page (header, hint, backup): fade in on load, show the emoji on error.
+// Capture phase, because load and error do not bubble.
+document.addEventListener('load', (e) => {
+  if (e.target.matches?.('.cat__img')) e.target.classList.add('is-loaded');
+}, true);
+document.addEventListener('error', (e) => {
+  if (e.target.matches?.('.cat__img')) e.target.hidden = true;
+}, true);
+// Some may have finished before this module ran.
+for (const img of document.querySelectorAll('.cat__img')) {
+  if (!img.complete) continue;
+  if (img.naturalWidth === 0) img.hidden = true;
+  else img.classList.add('is-loaded');
+}
+
 render();
 if (!persistent) showMessage(SAVE_FAILED);
+
+// Never wait for the network: days show 🏖️ until the cat list arrives.
+loadCatIds({ fetch: window.fetch.bind(window), storage }).then((ids) => {
+  if (!ids.length) return;
+  catIds = ids;
+  refreshGrid();
+});

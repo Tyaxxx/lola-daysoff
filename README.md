@@ -2,10 +2,10 @@
 
 Petit site statique (HTML, CSS, JavaScript sans dépendance) pour planifier ses jours de congé sur un calendrier mensuel et suivre son solde.
 
-- **Solde aujourd'hui** en en-tête, au soir du jour courant.
+- Pour chaque mois : jours acquis, jours pris et **solde de fin de mois** (sur le panneau en bois).
 - Survolez ou sélectionnez au clavier un jour pour voir le **solde prévu** ce soir-là.
-- Pour chaque mois : jours acquis, jours pris et **solde de fin de mois**.
 - Un solde négatif est affiché en rouge.
+- Les photos de chats viennent de [cataas.com](https://cataas.com) et demandent une connexion réseau ; sans elles, l'application fonctionne normalement (des emojis les remplacent).
 
 ## Règles de calcul
 
@@ -43,7 +43,7 @@ Puis ouvrez http://localhost:8080.
 node --test
 ```
 
-Les tests couvrent le calcul (`src/conges.js`) et la persistance (`src/store.js`).
+Les tests couvrent le calcul (`src/conges.js`), la persistance (`src/store.js`) et le choix des photos et légendes de chats (`src/cats.js`).
 
 ## Publier sur GitHub Pages
 

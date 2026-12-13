@@ -7,18 +7,25 @@
   <meta name="description" content="Planifiez vos jours de congé et suivez votre solde mois par mois.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+  <link rel="preconnect" href="https://cataas.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./src/app.js"></script>
 </head>
 <body>
-  <header class="band">
-    <div class="band__inner">
-      <h1 class="band__title">Mes congés</h1>
-      <p class="band__label" id="today-label">Solde aujourd'hui</p>
-      <p class="band__balance"><output id="today-balance" aria-labelledby="today-label">…</output></p>
-      <p class="band__date" id="today-date"></p>
+  <header class="beach">
+    <div class="beach__inner">
+      <span class="beach__sun" aria-hidden="true"></span>
+      <div class="beach__text">
+        <h1 class="beach__title">Mes congés au soleil</h1>
+      </div>
+      <div class="beach__polaroids" aria-hidden="true">
+        <figure class="polaroid"><span class="cat cat--polaroid"><span class="cat__fallback">🐱</span><img class="cat__img" src="https://cataas.com/cat/silly?width=240&amp;n=1" alt="" width="112" height="112" decoding="async" referrerpolicy="no-referrer"></span></figure>
+        <figure class="polaroid"><span class="cat cat--polaroid"><span class="cat__fallback">😺</span><img class="cat__img" src="https://cataas.com/cat/meme?width=240&amp;n=2" alt="" width="112" height="112" decoding="async" referrerpolicy="no-referrer"></span></figure>
+        <figure class="polaroid"><span class="cat cat--polaroid"><span class="cat__fallback">😸</span><img class="cat__img" src="https://cataas.com/cat/blep?width=240&amp;n=3" alt="" width="112" height="112" decoding="async" referrerpolicy="no-referrer"></span></figure>
+      </div>
     </div>
+    <div class="beach__waves" aria-hidden="true"></div>
   </header>
 
   <main class="page">
@@ -55,16 +62,25 @@
             <button type="button" class="act act--quiet" data-kind="cancel">Annuler</button>
           </div>
         </div>
-        <p class="hint" id="hover-balance" aria-live="polite">Survolez un jour pour voir le solde prévu ce soir-là.</p>
+        <div class="hint-row">
+          <span class="cat cat--avatar" aria-hidden="true"><span class="cat__fallback">🐱</span><img class="cat__img" src="https://cataas.com/cat/loaf?width=96&amp;n=4" alt="" width="32" height="32" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+          <p class="hint" id="hover-balance" aria-live="polite">Survolez un jour pour voir le solde prévu ce soir-là.</p>
+        </div>
       </section>
 
       <aside class="summary" aria-labelledby="summary-title">
-        <h2 class="summary__title" id="summary-title">Ce mois-ci</h2>
-        <dl class="summary__list">
-          <div><dt>Acquis</dt><dd id="sum-accrued"></dd></div>
-          <div><dt>Pris</dt><dd id="sum-taken"></dd></div>
-          <div class="summary__end"><dt>Solde fin de mois</dt><dd id="sum-end"></dd></div>
-        </dl>
+        <div class="sign">
+          <h2 class="summary__title" id="summary-title">Ce mois-ci</h2>
+          <dl class="summary__list">
+            <div><dt>Acquis</dt><dd id="sum-accrued"></dd></div>
+            <div><dt>Pris</dt><dd id="sum-taken"></dd></div>
+            <div class="summary__end"><dt>Solde fin de mois</dt><dd id="sum-end"></dd></div>
+          </dl>
+        </div>
+        <div class="sign-holder" aria-hidden="true">
+          <span class="sign-post"></span>
+          <img class="sign-cat" src="./assets/chat-pancarte.jpg" alt="" width="128" height="128" decoding="async">
+        </div>
         <ul class="legend">
           <li><span class="swatch swatch--full" aria-hidden="true"></span>Journée</li>
           <li><span class="swatch swatch--am" aria-hidden="true"></span>Matin</li>
@@ -73,20 +89,26 @@
         </ul>
         <p class="summary__help">Cliquez sur un jour, ou glissez sur plusieurs jours (Maj + clic pour étendre), puis choisissez le type de congé. Sur mobile : touchez le premier jour, puis le dernier.</p>
       </aside>
-    </div>
 
-    <section class="backup" aria-labelledby="backup-title">
-      <h2 class="backup__title" id="backup-title">Sauvegarde</h2>
-      <p>Vos congés sont enregistrés dans ce navigateur uniquement. Exportez-les de temps en temps pour les garder en lieu sûr.</p>
-      <div class="backup__actions">
-        <button type="button" class="text-btn" id="export-btn">Exporter en JSON</button>
-        <label class="text-btn file-btn">
-          Importer un JSON
-          <input type="file" id="import-input" accept="application/json,.json">
-        </label>
-      </div>
-      <p class="error" id="import-error" role="alert" hidden></p>
-    </section>
+      <section class="backup" aria-labelledby="backup-title">
+        <span class="cat cat--backup" aria-hidden="true"><span class="cat__fallback">😺</span><img class="cat__img" src="https://cataas.com/cat/fail?width=200&amp;n=5" alt="" width="96" height="96" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>
+        <div class="backup__body">
+          <h2 class="backup__title" id="backup-title">Sauvegarde</h2>
+          <p class="backup__purr">Je garde vos congés au chaud.</p>
+          <p>Vos congés sont enregistrés dans ce navigateur uniquement. Exportez-les de temps en temps pour les garder en lieu sûr.</p>
+          <div class="backup__actions">
+            <button type="button" class="text-btn" id="export-btn">Exporter en JSON</button>
+            <label class="text-btn file-btn">
+              Importer un JSON
+              <input type="file" id="import-input" accept="application/json,.json">
+            </label>
+          </div>
+          <p class="error" id="import-error" role="alert" hidden></p>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <footer class="credits">Photos de chats : <a href="https://cataas.com" rel="noopener">cataas.com</a></footer>
 </body>
 </html>
