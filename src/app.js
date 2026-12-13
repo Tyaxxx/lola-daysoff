@@ -263,10 +263,25 @@ function dayButtonFrom(target) {
   return btn && !btn.classList.contains('day--before') ? btn : null;
 }
 
+// Touch: a tap selects a day; a second tap on another day ends the range.
+// Nothing happens on touchdown, so swiping over the grid scrolls the page.
+let touchStart = null;
+
+function onTap(iso) {
+  const sel = state.selection;
+  if (sel && sel.anchor === sel.focus && sel.anchor !== iso) setSelection(sel.anchor, iso);
+  else if (sel && sel.anchor === iso && sel.focus === iso) clearSelection();
+  else setSelection(iso, iso);
+}
+
 el.gridBody.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
   const btn = dayButtonFrom(e.target);
   if (!btn) return;
+  if (e.pointerType !== 'mouse') {
+    touchStart = { id: e.pointerId, iso: btn.dataset.iso, x: e.clientX, y: e.clientY };
+    return;
+  }
   e.preventDefault();
   btn.focus();
   // Release implicit touch capture so pointermove reports the day under the finger.
@@ -286,8 +301,18 @@ el.gridBody.addEventListener('pointermove', (e) => {
   }
 });
 
-window.addEventListener('pointerup', () => { dragging = false; });
-window.addEventListener('pointercancel', () => { dragging = false; });
+window.addEventListener('pointerup', (e) => {
+  dragging = false;
+  const t = touchStart;
+  touchStart = null;
+  if (!t || t.id !== e.pointerId) return;
+  if (Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10) return; // a swipe, not a tap
+  const btn = el.gridBody.querySelector(`[data-iso="${t.iso}"]`);
+  btn?.focus();
+  showBalanceFor(t.iso);
+  onTap(t.iso);
+});
+window.addEventListener('pointercancel', () => { dragging = false; touchStart = null; });
 
 // Keyboard activation (Enter/Space) arrives as a click with detail === 0.
 el.gridBody.addEventListener('click', (e) => {

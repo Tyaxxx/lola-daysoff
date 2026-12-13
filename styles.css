@@ -200,7 +200,7 @@ button, input { font: inherit; color: inherit; }
   background: transparent;
   text-align: left;
   cursor: pointer;
-  touch-action: pan-y; /* vertical swipes scroll the page, horizontal drags select */
+  touch-action: manipulation; /* swipes scroll the page; taps select (see app.js) */
   user-select: none;
   -webkit-user-select: none;
   overflow: hidden;
